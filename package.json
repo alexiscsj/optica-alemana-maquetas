@@ -1,0 +1,33 @@
+{
+  "name": "optica-alemana-maquetas",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "probador": "esbuild probador/engine.js --bundle --format=esm --minify --outfile=public/vt/probador.js"
+  },
+  "dependencies": {
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/figtree": "^5.3.1",
+    "@fontsource/red-hat-display": "^5.3.1",
+    "@fontsource/red-hat-text": "^5.3.1",
+    "@fontsource/saira": "^5.3.1",
+    "@fontsource/saira-condensed": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "@mediapipe/tasks-vision": "0.10.21",
+    "esbuild": "^0.28.2",
+    "three": "0.170.0"
+  }
+}
