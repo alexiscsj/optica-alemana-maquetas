@@ -153,3 +153,8 @@ fieldset{display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:600;margin-botto
 .dp input{height:46px;min-height:0;padding:0 10px;border:1.5px solid var(--line);border-radius:var(--ri);background:transparent;color:inherit;font:inherit;font-weight:400;font-size:16px}.dp label{flex-basis:120px}
 @media(min-width:761px){.receta .two>.txt{position:sticky;top:110px}}
 @media(max-width:760px){.co.mu b{font-size:15px;letter-spacing:-.01em}.co.mu{padding-right:30px}.co.mu::after{right:8px;width:16px;height:16px}.co.mu[aria-pressed=true]::after{line-height:16px}.dp label{font-size:14px}}
+
+/* toda la tarjeta abre el probador; el boton + queda encima */
+.card{position:relative;cursor:pointer}.card .tr::after{content:"";position:absolute;inset:0;border-radius:inherit}.card .plus{position:relative;z-index:1}.card:hover .tr{text-decoration:underline;text-underline-offset:4px}.card:has(.tr:focus-visible){outline:3px solid var(--foc,#0b8f55);outline-offset:3px}
+.pkh h3{font-size:17px;margin:0 0 8px;color:#062313}@media(max-width:760px){.pkh h3{font-size:14px;margin:0 0 4px}}
+.vitrina .nuevo .pic img{width:92%}

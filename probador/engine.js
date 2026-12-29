@@ -7,6 +7,7 @@ import {FaceLandmarker} from '@mediapipe/tasks-vision'
 const FIT={y:2.42,z:5.72,tilt:-.095,half:7.25}   // centimetros sobre el rostro canonico de MediaPipe
 const lin=h=>new THREE.Color('#'+h)
 const MAT={
+  foto:()=>({vertexColors:true,roughness:.2,clearcoat:1,clearcoatRoughness:.05}),   // color tomado de las fotos (herramientas/agregar-lente.mjs)
   black:()=>({color:lin('0B0C0D'),roughness:.18,clearcoat:1,clearcoatRoughness:.05}),wine:()=>({color:lin('6B0F2B'),roughness:.18,clearcoat:1,clearcoatRoughness:.05}),
   forest:()=>({color:lin('00593A'),roughness:.18,clearcoat:1,clearcoatRoughness:.05}),graph:()=>({color:lin('15181A'),roughness:.42}),
   tort:()=>({vertexColors:true,color:new THREE.Color(.62,.5,.42),roughness:.16,clearcoat:1,clearcoatRoughness:.05}),gold:()=>({color:lin('E3B463'),metalness:1,roughness:.2}),silver:()=>({color:lin('C9CDD0'),metalness:1,roughness:.22}),

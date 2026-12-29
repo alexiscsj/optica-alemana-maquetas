@@ -4,7 +4,7 @@ import {ShoppingBag,Search,User,Menu,X,ChevronLeft,ChevronRight,Pause,Play,Uploa
 import {Q,F} from './images'
 import {PR,SUC,clp,type P} from './data'
 import {LOCALES,SERVICIOS,PROFESIONALES,quien,servicios,horas,key,rutOk} from './agenda'
-export const Cart=createContext<{n:number;add:(p:P)=>void;tryOn:(p:P)=>void}>({n:0,add:()=>{},tryOn:()=>{}})
+export const Cart=createContext<{n:number;add:(p:P)=>void;tryOn:(p:P,todos?:boolean)=>void}>({n:0,add:()=>{},tryOn:()=>{}})
 export const go=(id:string)=>document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 
 export function useCarousel(len:number){
@@ -29,11 +29,12 @@ export function Nav({cls=''}:{cls?:string}){
 export const Add=({p,children='Agregar al carro'}:{p:P;children?:ReactNode})=>{const{add}=useContext(Cart);return <button className="btn" onClick={()=>add(p)}>{children}</button>}
 
 export const Try=({p,cls='tr'}:{p:P;cls?:string})=>{const{tryOn}=useContext(Cart);return <button className={cls} onClick={()=>tryOn(p)} aria-label={`Probar ${p.n} con realidad aumentada`}><ScanFace/>Pruébatelos</button>}
+const FONDO=['#DCE8A8','#C9E4F2','#FFE0A3','#E3D5F2']
 export function Shop({title,img='f',tints,scroll}:{title:string;img?:'f'|'q';tints?:Record<string,string>;scroll?:boolean}){
   const[t,setT]=useState('Todos'),{add,tryOn}=useContext(Cart);const L=PR.filter(p=>t==='Todos'||(t==='De sol'?p.t==='Sol':p.t==='Óptico'))
   return <section id="lentes" className="sec shop"><div className="w"><div className="head"><h2>{title}</h2><div className="chips" role="group" aria-label="Filtrar lentes">{['Todos','Ópticos','De sol'].map(x=><button key={x} aria-pressed={t===x} onClick={()=>setT(x)}>{x}</button>)}</div></div>
-    <button className="guia" onClick={()=>tryOn(PR[0])}><ScanFace/><span><b>¿Qué marco va con tu rostro?</b> Descúbrelo con la cámara, una foto o eligiendo tu tipo de rostro.</span></button>
-    <div className={scroll?'rail':'grid'}>{L.map(p=><article key={p.id} className={'card '+p.id}><div className="pic" style={tints?{background:tints[p.id]}:undefined}><img src={(img==='f'?F:Q)[p.id]} alt={`Lentes ${p.n.toLowerCase()}`} loading="lazy"/></div><div className="info"><h3>{p.n}</h3><p>{p.t==='Sol'?'Lentes de sol':'Lentes ópticos'}</p><div className="row"><strong>{clp(p.p)}</strong><button className="plus" aria-label={`Agregar ${p.n} al carro`} onClick={()=>add(p)}><Plus/></button></div><Try p={p}/></div></article>)}</div>
+    <button className="guia" onClick={()=>tryOn(PR[0],true)}><ScanFace/><span><b>¿Qué marco va con tu rostro?</b> Descúbrelo con la cámara, una foto o eligiendo tu tipo de rostro.</span></button>
+    <div className={scroll?'rail':'grid'}>{L.map(p=><article key={p.id} className={'card '+p.id+(p.nuevo?' nuevo':'')}><div className="pic" style={tints?{background:tints[p.id]||FONDO[PR.indexOf(p)%FONDO.length]}:undefined}><img src={(img==='f'?F:Q)[p.id]} alt={`Lentes ${p.n.toLowerCase()}`} loading="lazy"/></div><div className="info"><h3>{p.n}</h3><p>{p.t==='Sol'?'Lentes de sol':'Lentes ópticos'}</p><div className="row"><strong>{clp(p.p)}</strong><button className="plus" aria-label={`Agregar ${p.n} al carro`} onClick={()=>add(p)}><Plus/></button></div><Try p={p}/></div></article>)}</div>
     <p className="note">Lentes y precios de ejemplo.</p></div></section>
 }
 export function Receta({title,text}:{title:string;text:string}){

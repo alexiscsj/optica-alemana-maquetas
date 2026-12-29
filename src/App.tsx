@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {Q,F,H,PATHS,LS,LB} from './images'
-import {by,clp,type P} from './data'
+import {by,clp,type P,PR,similares} from './data'
 import {Probador} from './Probador'
 import {Cart,Nav,Shop,Receta,Hora,Especialistas,Envio,Suc,Foot,Add,Try,Ctl,useCarousel,go} from './ui'
 
@@ -38,9 +38,9 @@ function Horizonte(){
 const V=[['bosque','Bosque',Bosque],['vitrina','Vitrina',Vitrina],['horizonte','Horizonte',Horizonte]] as const
 export default function App(){
   const rd=()=>{const h=location.hash.slice(1);return Math.max(0,V.findIndex(v=>v[0]===h))}
-  const[v,setV]=useState(rd),[n,setN]=useState(0),[t,setT]=useState('');const tm=useRef(0);const[pv,setP]=useState<P|null>(null)
+  const[v,setV]=useState(rd),[n,setN]=useState(0),[t,setT]=useState('');const tm=useRef(0);const[pv,setP]=useState<{p:P;base:P[];titulo:string}|null>(null)
   useEffect(()=>{const f=()=>{setV(rd());scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[])
   const add=(p:P)=>{setN(x=>x+1);setT(`${p.n} está en tu carro`);clearTimeout(tm.current);tm.current=window.setTimeout(()=>setT(''),2600)}
   const C=V[v][2]
-  return <Cart.Provider value={{n,add,tryOn:setP}}><div className="bar"><span>Maquetas de propuesta</span><div role="group" aria-label="Elegir diseño">{V.map((x,i)=><button key={x[0]} aria-pressed={v===i} onClick={()=>{location.hash=x[0];setV(i);scrollTo(0,0)}}>{i+1}. {x[1]}</button>)}</div></div><C key={v}/>{pv&&<div className={'vtw m '+V[v][0]}><Probador p={pv} set={setP} close={()=>setP(null)}/></div>}<div className={'toast'+(t?' on':'')} role="status">{t}</div></Cart.Provider>
+  return <Cart.Provider value={{n,add,tryOn:(p:P,todos?:boolean)=>setP({p,base:todos?PR:[p,...similares(p)],titulo:todos?'Todos los marcos':'Este modelo y similares'})}}><div className="bar"><span>Maquetas de propuesta</span><div role="group" aria-label="Elegir diseño">{V.map((x,i)=><button key={x[0]} aria-pressed={v===i} onClick={()=>{location.hash=x[0];setV(i);scrollTo(0,0)}}>{i+1}. {x[1]}</button>)}</div></div><C key={v}/>{pv&&<div className={'vtw m '+V[v][0]}><Probador {...pv} set={p=>setP({...pv,p})} close={()=>setP(null)}/></div>}<div className={'toast'+(t?' on':'')} role="status">{t}</div></Cart.Provider>
 }

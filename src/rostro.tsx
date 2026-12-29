@@ -1,3 +1,4 @@
+import {by,type P} from './data'
 // Recomendador: guía de estilo por forma de rostro. Orden = prioridad. Se edita aquí.
 export type Forma='ovalado'|'redondo'|'cuadrado'|'alargado'|'corazon'|'diamante'
 export const FORMAS:{id:Forma;n:string;path:string;why:string;ids:string[]}[]=[
@@ -7,4 +8,6 @@ export const FORMAS:{id:Forma;n:string;path:string;why:string;ids:string[]}[]=[
 {id:'alargado',n:'Alargado',path:'M16 2c5 0 7 4 7 9v10c0 5-3 9-7 9s-7-4-7-9V11c0-5 2-9 7-9Z',why:'Los marcos altos y con presencia acortan visualmente el rostro.',ids:['clasico','aviador','redondo']},
 {id:'corazon',n:'Corazón',path:'M9 4h14c3 0 4 3 4 6 0 8-7 19-11 19S5 18 5 10c0-3 1-6 4-6Z',why:'Los marcos livianos o que se abren hacia abajo equilibran una frente más ancha.',ids:['aviador','metal','redondo']},
 {id:'diamante',n:'Diamante',path:'M16 3c3 0 5 3 7 6 2 2 4 4 4 6 0 5-7 14-11 14S5 20 5 15c0-2 2-4 4-6 2-3 4-6 7-6Z',why:'Destacar la línea de las cejas o usar curvas equilibra los pómulos.',ids:['gato','redondo','metal']}]
+// un modelo nuevo se recomienda si comparte forma con los marcos sugeridos
+export const vaCon=(R:{ids:string[]}|undefined,p:P)=>!!R&&(R.ids.includes(p.id)||!!p.nuevo&&R.ids.some(i=>by(i).f===p.f))
 export const forma=(f:string)=>FORMAS.find(x=>x.id===f)

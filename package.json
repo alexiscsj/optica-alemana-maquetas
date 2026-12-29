@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "probador": "esbuild probador/engine.js --bundle --format=esm --minify --outfile=public/vt/probador.js"
+    "probador": "esbuild probador/engine.js --bundle --format=esm --minify --outfile=public/vt/probador.js",
+    "lente": "node herramientas/agregar-lente.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.94.0",
@@ -21,13 +22,14 @@
     "@fontsource/saira": "^5.3.1",
     "@fontsource/saira-condensed": "^5.3.1",
     "@fontsource/young-serif": "^5.3.1",
+    "@mediapipe/tasks-vision": "0.10.21",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "~7.1.2",
-    "vite": "^8.4.5",
-    "@mediapipe/tasks-vision": "0.10.21",
     "esbuild": "^0.28.2",
-    "three": "0.170.0"
+    "sharp": "^0.35.6",
+    "three": "0.170.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
   }
 }

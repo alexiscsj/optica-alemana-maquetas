@@ -1,16 +1,16 @@
 import {useEffect,useRef,useState} from 'react'
 import {Camera,ImageUp,X,Smile,Loader2,Check} from 'lucide-react'
 import {F} from './images'
-import {PR,clp,type P} from './data'
+import {clp,type P} from './data'
 import {Add} from './ui'
-import {FORMAS,forma,type Forma} from './rostro'
+import {FORMAS,forma,vaCon,type Forma} from './rostro'
 type Med={forma:Forma;segunda:Forma|''}
 let guardada:Forma|''=''
 type Eng={status:(f:(k:string,v?:never)=>void)=>void;model:(id:string)=>Promise<void>;doll:()=>void;rostro:(f:string)=>void;camera:()=>Promise<void>;photo:(f:File)=>Promise<boolean>;dispose:()=>void}
-export function Probador({p,set,close}:{p:P;set:(p:P)=>void;close:()=>void}){
+export function Probador({p,base,titulo,set,close}:{p:P;base:P[];titulo:string;set:(p:P)=>void;close:()=>void}){
   const cv=useRef<HTMLCanvasElement>(null),box=useRef<HTMLDivElement>(null),en=useRef<Eng|null>(null),alive=useRef(true)
   const[m,setM]=useState<'doll'|'cam'|'photo'>('doll'),[busy,setBusy]=useState('Preparando los lentes'),[pct,setPct]=useState(0),[msg,setMsg]=useState(''),[fr,setFr]=useState<Forma|''>(guardada),[det,setDet]=useState<Med|null>(null),[mid,setMid]=useState(false)
-  const pick=(f:Forma)=>{guardada=f;setFr(f)},R=forma(fr),lista=R?[...R.ids.map(i=>PR.find(x=>x.id===i)!),...PR.filter(x=>!R.ids.includes(x.id))]:PR
+  const pick=(f:Forma)=>{guardada=f;setFr(f)},R=forma(fr),pos=(x:P)=>{const i=R?R.ids.indexOf(x.id):-1;return i>=0?i:vaCon(R,x)?50:99},lista=R&&base.length>4?[...base].sort((a,b)=>pos(a)-pos(b)):base
   useEffect(()=>{alive.current=true;const old=document.activeElement as HTMLElement,ov=document.body.style.overflow;document.body.style.overflow='hidden';box.current!.focus()
     let e:Eng|null=null;(async()=>{try{const b=new URL('vt/',document.baseURI).href;const mod=await import(/* @vite-ignore */ b+'probador.js');e=await mod.create(cv.current!,b) as Eng;if(!alive.current){e.dispose();return}en.current=e
       e.status((k,v)=>{if(!alive.current)return;if(k==='load')setPct(Math.round(v!*100));if(k==='forma'){const d=v as unknown as Med;setDet(d);setMid(false);pick(d.forma)}if(k==='girado'){setMid(false);setDet(null);setMsg('Para reconocer tu tipo de rostro, usa una foto de frente.')}if(k==='ok')setMsg('');if(k==='noface')setMsg('No encuentro tu rostro. Mira de frente y con buena luz.')});await e.model(p.id);e.rostro(guardada||'ovalado');e.doll();setBusy('')}catch(x){console.error(x);if(alive.current){setBusy('');setMsg('El probador no pudo abrirse en este navegador.')}}})()
@@ -25,6 +25,6 @@ export function Probador({p,set,close}:{p:P;set:(p:P)=>void;close:()=>void}){
       <div className="md" role="group" aria-label="Cómo probarlos"><button aria-pressed={m==='cam'} disabled={!!busy} onClick={()=>run('cam',()=>en.current!.camera())}><Camera/>Usar cámara</button><label className={(m==='photo'?'on ':'')+(busy?'off':'')}><ImageUp/>Subir foto<input id="vt-photo" type="file" accept="image/*" disabled={!!busy} onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)run('photo',()=>en.current!.photo(f))}}/></label><button aria-pressed={m==='doll'} disabled={!!busy} onClick={()=>{en.current?.doll();setM('doll');setMid(false);setMsg('')}}><Smile/>Maniquí</button></div>
       <div className="fr"><h3>Tu tipo de rostro</h3><div className="fs" role="group" aria-label="Elegir tipo de rostro">{FORMAS.map(x=><button key={x.id} aria-pressed={fr===x.id} onClick={()=>{setDet(null);pick(x.id)}}><svg viewBox="0 0 32 32" aria-hidden="true"><path d={x.path}/></svg>{x.n}</button>)}</div>
         <p aria-live="polite">{R?<>{det&&<b>{det.segunda?`Entre ${R.n.toLowerCase()} y ${forma(det.segunda)!.n.toLowerCase()}. `:`Se ve ${R.n.toLowerCase()}. `}</b>}{R.why}{det&&' Si no te representa, elige otro.'}</>:'Usa la cámara o una foto para reconocerlo, o elígelo aquí.'}</p></div>
-      <div className="pk" role="group" aria-label="Elegir lente">{lista.map(x=><button key={x.id} aria-label={x.n+(R?.ids.includes(x.id)?', recomendado para ti':'')} aria-pressed={x.id===p.id} onClick={()=>set(x)}><img src={F[x.id]} alt=""/>{R?.ids.includes(x.id)&&<i><Check/></i>}</button>)}</div>
-      {R&&<p className="lg"><i><Check/></i>Recomendados para un rostro {R.id==='corazon'?'con forma de corazón':R.id==='diamante'?'con forma de diamante':R.n.toLowerCase()}</p>}<Add p={p}/><p className="pv">Tu imagen se procesa en tu equipo: no se guarda ni se envía. El tamaño y el tipo de rostro son aproximados.</p></div></div>
+      <div className="pkh"><h3>{titulo}</h3><div className="pk" role="group" aria-label={titulo}>{lista.map(x=><button key={x.id} aria-label={x.n+(vaCon(R,x)?', recomendado para ti':'')} aria-pressed={x.id===p.id} onClick={()=>set(x)}><img src={F[x.id]} alt=""/>{vaCon(R,x)&&<i><Check/></i>}</button>)}</div></div>
+      {R&&lista.some(x=>vaCon(R,x))&&<p className="lg"><i><Check/></i>Recomendados para un rostro {R.id==='corazon'?'con forma de corazón':R.id==='diamante'?'con forma de diamante':R.n.toLowerCase()}</p>}<Add p={p}/><p className="pv">Tu imagen se procesa en tu equipo: no se guarda ni se envía. El tamaño y el tipo de rostro son aproximados.</p></div></div>
 }
