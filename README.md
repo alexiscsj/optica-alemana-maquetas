@@ -55,7 +55,7 @@ Sube el contenido de `docs/` a un hosting con HTTPS, o activa GitHub Pages con l
 | --- | --- |
 | `src/App.tsx` | Las tres propuestas |
 | `src/ui.tsx` | Catálogo, receta, reserva, especialistas, despacho y sucursales |
-| `src/cristal.tsx` | Opciones de cristal de la receta |
+| `src/cristal.tsx` | Opciones de cristal, precios de ejemplo (`PRECIO`) y cotización de la receta |
 | `src/agenda.ts` | Sucursales, servicios, profesionales y horarios de ejemplo |
 | `src/rostro.tsx` | Marcos sugeridos por tipo de rostro |
 | `src/Probador.tsx` | Ventana del probador en línea |

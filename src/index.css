@@ -158,3 +158,8 @@ fieldset{display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:600;margin-botto
 .card{position:relative;cursor:pointer}.card .tr::after{content:"";position:absolute;inset:0;border-radius:inherit}.card .plus{position:relative;z-index:1}.card:hover .tr{text-decoration:underline;text-underline-offset:4px}.card:has(.tr:focus-visible){outline:3px solid var(--foc,#0b8f55);outline-offset:3px}
 .pkh h3{font-size:17px;margin:0 0 8px;color:#062313}@media(max-width:760px){.pkh h3{font-size:14px;margin:0 0 4px}}
 .vitrina .nuevo .pic img{width:92%}
+
+/* cotizacion de la receta */
+.mrc{display:grid;gap:4px;font-weight:600;font-size:15px}.mrc select{height:48px;width:100%;padding:0 10px;border:1.5px solid var(--line);border-radius:var(--ri);background:transparent;color:inherit;font:inherit;font-weight:400;font-size:16px}.mrc option{color:#0b2418}.rx>.btn svg{width:20px;height:20px}
+.cot{padding:20px;border-radius:var(--ri);background:#fff;color:#062313;outline-offset:3px}.cot h4{margin:0 0 10px;font-size:22px;color:#00683B}.cot dl{margin:0}.cot dl div{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #d5e4db}.cot dt,.cot dd{margin:0}.cot dd{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}.cot .tot{border:0;padding-top:12px;font-size:22px;font-weight:700}.cot .tot dd{font-weight:700}.cot p{margin:4px 0 14px;font-size:14px;line-height:1.4}.cot .btn{width:100%}.sec2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.sec2 button{min-height:46px;font-weight:600;border-radius:var(--r);box-shadow:inset 0 0 0 1.5px #00683B;color:#00683B}
+.sec2 button{text-align:center;padding:0 8px;line-height:1.2}.sec2{gap:8px}

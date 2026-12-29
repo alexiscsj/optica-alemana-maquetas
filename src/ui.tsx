@@ -1,6 +1,6 @@
-import {Cristal,TIPOS,useCristal} from './cristal'
+import {Cristal,TIPOS,useCristal,cotizar} from './cristal'
 import {createContext,useContext,useEffect,useMemo,useRef,useState,type ReactNode} from 'react'
-import {ShoppingBag,Search,User,Menu,X,ChevronLeft,ChevronRight,Pause,Play,Upload,Check,MapPin,Phone,Clock,Package,Truck,FlaskConical,Home,Plus,ScanFace} from 'lucide-react'
+import {ShoppingBag,Search,User,Menu,X,ChevronLeft,ChevronRight,Pause,Play,Upload,Check,MapPin,Phone,Clock,Package,Truck,FlaskConical,Home,Plus,ScanFace,Calculator} from 'lucide-react'
 import {Q,F} from './images'
 import {PR,SUC,clp,type P} from './data'
 import {LOCALES,SERVICIOS,PROFESIONALES,quien,servicios,horas,key,rutOk} from './agenda'
@@ -38,12 +38,19 @@ export function Shop({title,img='f',tints,scroll}:{title:string;img?:'f'|'q';tin
     <p className="note">Lentes y precios de ejemplo.</p></div></section>
 }
 export function Receta({title,text}:{title:string;text:string}){
-  const[f,setF]=useState('');const k=useCristal(),c=k.tipo
+  const[f,setF]=useState('');const k=useCristal(),c=k.tipo,{add}=useContext(Cart),[mk,setMk]=useState(PR[0].id),[ver,setVer]=useState(false),[cop,setCop]=useState(''),caja=useRef<HTMLDivElement>(null)
+  const M=PR.find(p=>p.id===mk),q=cotizar(k,M),val=(v:number|null)=>v===null?'Por confirmar':v===0?'Incluido':clp(v)
+  const copiar=async()=>{const t=['Cotización Óptica Alemana',...q.items.map(i=>`${i[0]}: ${val(i[1])}`),`${q.falta?'Total desde':'Total'}: ${clp(q.total)}`,'Valor referencial, sujeto a revisión de la receta.'].join('\n');try{await navigator.clipboard.writeText(t);setCop('Copiada')}catch{setCop('No se pudo copiar')}setTimeout(()=>setCop(''),2500)}
   return <section id="receta" className="sec receta"><div className="w two"><div className="txt"><h2>{title}</h2><p>{text}</p><ol><li><b>Elige tu marco</b><span>Óptico o de sol, con tu graduación.</span></li><li><b>Sube la receta</b><span>Una foto o un PDF bastan.</span></li><li><b>La revisamos</b><span>Un profesional confirma los datos antes de fabricar.</span></li><li><b>Recibe tus lentes</b><span>En tu casa o en la sucursal.</span></li></ol></div>
   <form className="rx" onSubmit={e=>e.preventDefault()}><h3>Mi receta</h3><label className="drop"><Upload/><span>{f||'Subir foto o PDF de la receta'}</span><input type="file" id="rx-file" accept="image/*,.pdf" onChange={e=>setF(e.target.files?.[0]?.name||'')}/></label>
   <div className="tb"><span/><b>Esfera</b><b>Cilindro</b><b>Eje</b>{[['Derecho','-1.25','-0.50','90'],['Izquierdo','-1.00','-0.75','85']].map(r=>[<em key={r[0]}>{r[0]}</em>,...r.slice(1).map((v,i)=><input key={r[0]+i} id={`rx-${r[0]}-${i}`} aria-label={`Ojo ${r[0].toLowerCase()}, ${['esfera','cilindro','eje'][i]}`} defaultValue={v} inputMode="text"/>)])}</div>
   <div className="dp"><label>Distancia pupilar (mm)<input id="rx-dp" defaultValue="63" inputMode="decimal"/></label>{c!=='Monofocal'&&<label>Adición<input id="rx-add" defaultValue="+2.00"/></label>}</div>
-  <fieldset className="cr"><legend>Tipo de cristal</legend>{TIPOS.map(([n,d])=><button type="button" key={n} className="co" aria-pressed={c===n} onClick={()=>k.setTipo(n)}><b>{n}</b><small>{d}</small></button>)}</fieldset><Cristal k={k}/><button className="btn" type="button" onClick={()=>go('lentes')}>Elegir marco</button><p className="note">La disponibilidad depende de tu receta y del laboratorio. Si algo no es compatible, te proponemos una alternativa antes de fabricar. Valores de ejemplo: la maqueta no guarda ni envía datos.</p></form></div></section>
+  <fieldset className="cr"><legend>Tipo de cristal</legend>{TIPOS.map(([n,d])=><button type="button" key={n} className="co" aria-pressed={c===n} onClick={()=>k.setTipo(n)}><b>{n}</b><small>{d}</small></button>)}</fieldset><Cristal k={k}/>
+  <label className="mrc">Marco<select id="rx-marco" value={mk} onChange={e=>setMk(e.target.value)}>{PR.map(p=><option key={p.id} value={p.id}>{p.n}, {clp(p.p)}</option>)}<option value="">Ya tengo mi marco</option></select></label>
+  {!ver&&<button className="btn" type="button" onClick={()=>{setVer(true);setTimeout(()=>{caja.current?.focus({preventScroll:true});caja.current?.scrollIntoView({block:'nearest',behavior:'smooth'})},30)}}><Calculator/>Cotizar con estas opciones</button>}
+  {ver&&<div className="cot" ref={caja} tabIndex={-1} role="region" aria-label="Tu cotización"><h4>Tu cotización</h4><dl>{q.items.map(i=><div key={i[0]}><dt>{i[0]}</dt><dd>{val(i[1])}</dd></div>)}<div className="tot" aria-live="polite"><dt>{q.falta?'Total desde':'Total'}</dt><dd>{clp(q.total)}</dd></div></dl>
+    <p>{q.falta?'El grosor se suma cuando revisemos tu receta. ':''}Valor referencial por el par de cristales. Lo confirmamos antes de fabricar.</p>
+    <button className="btn" type="button" onClick={()=>add({id:'receta',n:'Tu pedido con receta',t:'Óptico',d:'',p:q.total,f:''})}>Agregar al carro</button><div className="sec2"><button type="button" onClick={copiar}>{cop||'Copiar cotización'}</button><button type="button" onClick={()=>go('lentes')}>Ver marcos</button></div></div>}<p className="note">La disponibilidad depende de tu receta y del laboratorio. Si algo no es compatible, te proponemos una alternativa antes de fabricar. Precios y datos de ejemplo: la maqueta no guarda ni envía información.</p></form></div></section>
 }
 type Sel={l:string;s:string;pr:string;p:string;t:{d:Date;h:string;p:string}[]}
 export function Hora({title,text}:{title:string;text:string}){
