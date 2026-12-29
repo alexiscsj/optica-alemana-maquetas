@@ -8,7 +8,7 @@ import sharp from 'sharp'
 import * as THREE from 'three'
 import {toCreasedNormals,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-const RAIZ=path.resolve(import.meta.dirname,'..'),CAT=path.join(RAIZ,'catalogo'),MOD=path.join(RAIZ,'src/modelos'),VT=path.join(RAIZ,'public/vt'),VERSION=6
+const RAIZ=path.resolve(import.meta.dirname,'..'),CAT=path.join(RAIZ,'catalogo'),MOD=path.join(RAIZ,'src/modelos'),VT=path.join(RAIZ,'public/vt'),VERSION=8
 const FORMAS=['Rectangular','Cuadrado','Redondo','Aviador','Ojo de gato','Hexagonal','Deportivo']
 
 // ---------- imagen ----------
@@ -82,12 +82,20 @@ async function convertir(id){
   {const q=partes[0];for(let i=0;i<q.nor.length;i+=3){const e=q.pos[i+2]-CURVA(q.pos[i]);if(Math.abs(Math.abs(e)-.21)<.004){const x=2*q.pos[i]/77,l=Math.hypot(x,1),s=Math.sign(e);q.nor[i]=s*x/l;q.nor[i+1]=0;q.nor[i+2]=s/l}}}
   // varilla: perfil superior e inferior de lado.jpg, con la patilla a la derecha
   const cw=C.w,run=[];for(let x=c.b.x0;x<=c.b.x1;x++){let y=c.b.y0;while(y<=c.b.y1&&!c.s[y*cw+x])y++;let e=y;while(e<=c.b.y1&&c.s[e*cw+x])e++;run.push([x,y,e])}
-  const largo=(F.varilla_mm||145)/10,ps=(c.b.x1-c.b.x0)/largo,arriba=Math.min(...run.slice(0,Math.round(ps*1.2)).map(r=>r[1]));let ini=Math.round(run.length*.35);while(ini>0&&run[ini-1][2]-run[ini-1][1]<ps*1.05)ini--
-  const top=Math.max(...ext.map(p=>p[1])),med=(l,k,i,r=9)=>{const v=l.slice(Math.max(0,i-r),i+r+1).map(q=>q[k]).sort((x,y)=>x-y);return v[v.length>>1]}
-  const n=70,pa=[],pb=[];for(let k=0;k<=n;k++){const i=Math.min(run.length-1,Math.round(ini+(run.length-1-ini)*k/n)),r=k===n?4:9,t=med(run,1,i,r),e=Math.min(med(run,2,i,r),t+ps*.95),z=.55+(run[i][0]-run[ini][0])/ps;pa.push([z,top-(t-arriba)/ps]);pb.push([z,top-(e-arriba)/ps])}
-  const colC=color(C,c.s,7);for(const s of[-1,1]){const v=extruir([...pa,...pb.reverse()],[],.3,.06);pb.reverse();const q=v.attributes.position;for(let i=0;i<q.count;i++){const z=q.getX(i),y=q.getY(i),x=q.getZ(i);q.setXYZ(i,s*(W-.2+x),y,-z)}
+  const largo=(F.varilla_mm||145)/10,ps=(c.b.x1-c.b.x0)/largo;let ini=Math.round(run.length*.35);while(ini>0&&run[ini-1][2]-run[ini-1][1]<ps*1.05)ini--
+  // La patilla se ancla a la esquina del marco (la bisagra) que se ve en frente.jpg; lado.jpg solo aporta su forma y color.
+  const esq=ext.filter(p=>Math.abs(p[0])>W-.3).map(p=>p[1]),ey=(Math.max(...esq)+Math.min(...esq))/2,eh=Math.max(...esq)-Math.min(...esq)
+  const n=90,est=[...Array(n+1).keys()].map(k=>run[Math.min(run.length-1,Math.round(ini+(run.length-1-ini)*k/n))]),media=(l,r)=>l.map((_,i)=>{const v=l.slice(Math.max(0,i-r),i+r+1);return v.reduce((a,b)=>a+b,0)/v.length})
+  // grosor: minimo local, porque en la foto las dos patillas se superponen y sumadas parecen un escalon
+  const gr=media(est.map((_,k)=>k>n-2?(est[n-2][2]-est[n-2][1])*.6:Math.min(...est.slice(Math.max(0,k-12),Math.min(k+13,Math.max(k+1,n-5))).map(r=>r[2]-r[1]))),4),bs=media(est.map(r=>r[1]),2)
+  const eje=bs.map((t,k)=>t+gr[k]/2),m=Math.round(n*.55),mx=m/2,my=eje.slice(0,m+1).reduce((a,b)=>a+b,0)/(m+1);let sxy=0,sxx=0;for(let k=0;k<=m;k++){sxy+=(k-mx)*(eje[k]-my);sxx+=(k-mx)**2}const pend=sxy/sxx,base=my-pend*mx
+  const PZ=k=>.5+(est[k][0]-est[0][0])/ps,suave=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)}
+  // endereza el tramo recto (perspectiva de la foto) y conserva la curva de la oreja
+  const yc=eje.map((v,k)=>ey-suave(.5,2.5,PZ(k))*(v-base-pend*k)/ps),al=gr.map((v,k)=>{const q=Math.min(v/ps,1),f=Math.min(eh*.86,Math.max(q,eh*.6));return f+(q-f)*suave(.6,2.2,PZ(k))})
+  const pa=[],pb=[];for(let k=0;k<=n;k++){pa.push([PZ(k),yc[k]+al[k]/2]);pb.push([PZ(k),yc[k]-al[k]/2])}pb.reverse()
+  const colC=color(C,c.s,7),XV=W-.2,GX=.28;for(const s of[-1,1]){const v=extruir([...pa,...pb],[],GX,.07),q=v.attributes.position;for(let i=0;i<q.count;i++){const z=q.getX(i),y=q.getY(i),x=q.getZ(i);q.setXYZ(i,s*(XV+x),y,-z)}
     if(s>0){const k=v.index?v.index.array:null;if(k)for(let i=0;i<k.length;i+=3)[k[i],k[i+1]]=[k[i+1],k[i]];else for(let i=0;i<q.count;i+=3)for(let e=0;e<3;e++){const o=q.array[i*3+e];q.array[i*3+e]=q.array[i*3+3+e];q.array[i*3+3+e]=o}}
-    const vr={m:'foto',...terminar(v,(x,y,z)=>busca(colC,gris,cw,C.h,run[ini][0]+(-z-.55)*ps,arriba+(top-y)*ps))};for(let i=0;i<vr.nor.length;i+=3){const e=Math.abs(vr.pos[i])-(W-.2);if(Math.abs(Math.abs(e)-.15)<.004){vr.nor[i]=Math.sign(e)*s;vr.nor[i+1]=vr.nor[i+2]=0}}partes.push(vr)}
+    const vr={m:'foto',...terminar(v,(x,y,z)=>{const k=Math.max(0,Math.min(n,Math.round((-z-.5)*ps/(est[n][0]-est[0][0])*n)));return busca(colC,gris,cw,C.h,est[k][0],eje[k]+(yc[k]-y)/al[k]*gr[k]*.8)})};for(let i=0;i<vr.nor.length;i+=3){const e=Math.abs(vr.pos[i])-XV;if(Math.abs(Math.abs(e)-GX/2)<.004){vr.nor[i]=Math.sign(e)*s;vr.nor[i+1]=vr.nor[i+2]=0}}partes.push(vr)}
   // cristales
   const rgb=F.cristal?[1,3,5].map(k=>parseInt(F.cristal.slice(k,k+2),16)).map(v=>Math.round(lineal(v)*255)):null,RG=8;for(const q of hoy){const m=[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length],pos=[],nor=[],idx=[],cc=[];for(let r=0;r<=RG;r++)for(let i=0;i<q.length;i++){const t=r/RG*1.012,x=m[0]+(q[i][0]-m[0])*t,y=m[1]+(q[i][1]-m[1])*t,l=Math.hypot(2*x/77,1);pos.push(x,y,CURVA(x)-.03);nor.push(2*x/77/l,0,1/l);cc.push(...(rgb||[184,232,209]),rgb?210:12);if(r<RG){const a0=r*q.length+i,a1=r*q.length+(i+1)%q.length;idx.push(a0,a0+q.length,a1,a1,a0+q.length,a1+q.length)}}partes.push({m:rgb?'Lsmoke':'Lclear',pos,nor,idx,c:Uint8Array.from(cc),nc:4})}
   const bin=guardar(partes,W);fs.mkdirSync(MOD,{recursive:true})
