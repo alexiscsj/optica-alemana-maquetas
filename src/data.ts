@@ -1,16 +1,16 @@
 import {F,Q} from './images'
-export type P={id:string;n:string;t:'Óptico'|'Sol';d:string;p:number;f:string;nuevo?:boolean}
+export type P={id:string;sku:string;n:string;t:'Óptico'|'Sol';d:string;p:number;f:string;nuevo?:boolean;genero?:string;material?:string;flex?:boolean;maxD?:number}
 // modelos agregados con `npm run lente`: cada archivo de src/modelos entra solo al catálogo
-const NUEVOS=Object.values(import.meta.glob<P&{frente:string;angulo:string}>('./modelos/*.json',{eager:true,import:'default'})).map(({id,n,t,d,p,f,frente,angulo})=>{F[id]=frente;Q[id]=angulo;return{id,n,t,d,p,f,nuevo:true}})
+const NUEVOS=Object.values(import.meta.glob<P&{frente:string;angulo:string}>('./modelos/*.json',{eager:true,import:'default'})).map(({id,frente,angulo,sku,n,t,d,p,f,genero,material,flex,maxD})=>{F[id]=frente;Q[id]=angulo;return{id,sku,n,t,d,p,f,genero,material,flex,maxD,nuevo:true}})
 export const PR:P[]=[...NUEVOS,
-{id:'aviador',n:'Aviador',t:'Sol',d:'Metal dorado con cristal verde degradé',p:89990,f:'Aviador'},
-{id:'redondo',n:'Redondo carey',t:'Óptico',d:'Acetato carey, liviano y de aire clásico',p:64990,f:'Redondo'},
-{id:'gato',n:'Ojo de gato',t:'Sol',d:'Acetato burdeo con cristal rosado',p:79990,f:'Ojo de gato'},
-{id:'rectangular',n:'Rectangular verde',t:'Óptico',d:'Acetato verde bosque para todos los días',p:59990,f:'Rectangular'},
-{id:'deportivo',n:'Deportivo',t:'Sol',d:'Marco envolvente con cristal espejado',p:94990,f:'Deportivo'},
-{id:'metal',n:'Redondo metal',t:'Óptico',d:'Aro fino plateado con terminales carey',p:69990,f:'Redondo'},
-{id:'clasico',n:'Cuadrado negro',t:'Sol',d:'Marco grueso con cristal gris',p:74990,f:'Cuadrado'},
-{id:'cristal',n:'Hexagonal claro',t:'Sol',d:'Acetato rosa claro con cristal ámbar',p:72990,f:'Hexagonal'},
+{id:'aviador',sku:'OA-1001',n:'Aviador',t:'Sol',d:'Metal dorado con cristal verde degradé',p:89990,f:'Aviador',genero:'Unisex',material:'Metal'},
+{id:'redondo',sku:'OA-1002',n:'Redondo carey',t:'Óptico',d:'Acetato carey, liviano y de aire clásico',p:64990,f:'Redondo',genero:'Unisex',material:'Acetato',flex:true,maxD:6},
+{id:'gato',sku:'OA-1003',n:'Ojo de gato',t:'Sol',d:'Acetato burdeo con cristal rosado',p:79990,f:'Ojo de gato',genero:'Mujer',material:'Acetato'},
+{id:'rectangular',sku:'OA-1004',n:'Rectangular verde',t:'Óptico',d:'Acetato verde bosque para todos los días',p:59990,f:'Rectangular',genero:'Unisex',material:'Acetato',flex:true,maxD:6},
+{id:'deportivo',sku:'OA-1005',n:'Deportivo',t:'Sol',d:'Marco envolvente con cristal espejado',p:94990,f:'Deportivo',genero:'Unisex',material:'Policarbonato'},
+{id:'metal',sku:'OA-1006',n:'Redondo metal',t:'Óptico',d:'Aro fino plateado con terminales carey',p:69990,f:'Redondo',genero:'Unisex',material:'Metal',flex:true,maxD:4},
+{id:'clasico',sku:'OA-1007',n:'Cuadrado negro',t:'Sol',d:'Marco grueso con cristal gris',p:74990,f:'Cuadrado',genero:'Unisex',material:'Acetato'},
+{id:'cristal',sku:'OA-1008',n:'Hexagonal claro',t:'Sol',d:'Acetato rosa claro con cristal ámbar',p:72990,f:'Hexagonal',genero:'Unisex',material:'Acetato'},
 ]
 export const by=(i:string)=>PR.find(p=>p.id===i)!
 // similares: misma forma, luego familia de formas y tipo

@@ -3,6 +3,7 @@ import {Camera,ImageUp,X,Smile,Loader2,Check} from 'lucide-react'
 import {F} from './images'
 import {clp,type P} from './data'
 import {Add} from './ui'
+import {Detalle} from './Detalle'
 import {FORMAS,forma,vaCon,type Forma} from './rostro'
 type Med={forma:Forma;segunda:Forma|''}
 let guardada:Forma|''=''
@@ -26,5 +27,5 @@ export function Probador({p,base,titulo,set,close}:{p:P;base:P[];titulo:string;s
       <div className="fr"><h3>Tu tipo de rostro</h3><div className="fs" role="group" aria-label="Elegir tipo de rostro">{FORMAS.map(x=><button key={x.id} aria-pressed={fr===x.id} onClick={()=>{setDet(null);pick(x.id)}}><svg viewBox="0 0 32 32" aria-hidden="true"><path d={x.path}/></svg>{x.n}</button>)}</div>
         <p aria-live="polite">{R?<>{det&&<b>{det.segunda?`Entre ${R.n.toLowerCase()} y ${forma(det.segunda)!.n.toLowerCase()}. `:`Se ve ${R.n.toLowerCase()}. `}</b>}{R.why}{det&&' Si no te representa, elige otro.'}</>:'Usa la cámara o una foto para reconocerlo, o elígelo aquí.'}</p></div>
       <div className="pkh"><h3>{titulo}</h3><div className="pk" role="group" aria-label={titulo}>{lista.map(x=><button key={x.id} aria-label={x.n+(vaCon(R,x)?', recomendado para ti':'')} aria-pressed={x.id===p.id} onClick={()=>set(x)}><img src={F[x.id]} alt=""/>{vaCon(R,x)&&<i><Check/></i>}</button>)}</div></div>
-      {R&&lista.some(x=>vaCon(R,x))&&<p className="lg"><i><Check/></i>Recomendados para un rostro {R.id==='corazon'?'con forma de corazón':R.id==='diamante'?'con forma de diamante':R.n.toLowerCase()}</p>}<Add p={p}/><p className="pv">Tu imagen se procesa en tu equipo: no se guarda ni se envía. El tamaño y el tipo de rostro son aproximados.</p></div></div>
+      {R&&lista.some(x=>vaCon(R,x))&&<p className="lg"><i><Check/></i>Recomendados para un rostro {R.id==='corazon'?'con forma de corazón':R.id==='diamante'?'con forma de diamante':R.n.toLowerCase()}</p>}<Add p={p}/><p className="pv">Tu imagen se procesa en tu equipo: no se guarda ni se envía. El tamaño y el tipo de rostro son aproximados.</p><Detalle p={p}/></div></div>
 }

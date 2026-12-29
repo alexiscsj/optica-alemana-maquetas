@@ -1,8 +1,10 @@
 {
+  "sku": "1267237",
   "nombre": "Lacoste negro",
   "tipo": "Óptico",
   "descripcion": "Acetato negro con detalle metálico en la varilla",
   "precio": 89990,
   "forma": "Cuadrado",
-  "ancho_mm": 140
+  "ancho_mm": 140,
+  "material": "Acetato"
 }

@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Q,F,H,PATHS,LS,LB} from './images'
 import {by,clp,type P,PR,similares} from './data'
 import {Probador} from './Probador'
+import {Admin} from './Admin'
 import {Cart,Nav,Shop,Receta,Hora,Especialistas,Envio,Suc,Foot,Add,Try,Ctl,useCarousel,go} from './ui'
 
 function Bosque(){
@@ -35,12 +36,12 @@ function Horizonte(){
     <section className="quick"><button onClick={()=>go('lentes')}><b>Comprar lentes</b><span>Ópticos y de sol</span></button><button onClick={()=>go('receta')}><b>Subir mi receta</b><span>Con foto o PDF</span></button><button onClick={()=>go('hora')}><b>Reservar hora</b><span>En cuatro sucursales</span></button></section>
     <Shop title="Los más buscados" scroll/><Especialistas/><Hora title="¿Ves borroso? Reserva un examen" text="Un tecnólogo médico evalúa tu vista y te entrega la receta para tus próximos lentes."/><Receta title="De la receta a tus lentes" text="Completa los datos o sube una foto. Un profesional de la óptica los confirma contigo."/><Envio title="Desde Osorno a todo Chile"/><Suc title="Estamos en el sur"/><Foot/></div>
 }
-const V=[['bosque','Bosque',Bosque],['vitrina','Vitrina',Vitrina],['horizonte','Horizonte',Horizonte]] as const
+const V=[['bosque','Bosque',Bosque],['vitrina','Vitrina',Vitrina],['horizonte','Horizonte',Horizonte],['administrador','Admin',Admin]] as const
 export default function App(){
   const rd=()=>{const h=location.hash.slice(1);return Math.max(0,V.findIndex(v=>v[0]===h))}
   const[v,setV]=useState(rd),[n,setN]=useState(0),[t,setT]=useState('');const tm=useRef(0);const[pv,setP]=useState<{p:P;base:P[];titulo:string}|null>(null)
   useEffect(()=>{const f=()=>{setV(rd());scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[])
   const add=(p:P)=>{setN(x=>x+1);setT(`${p.n} está en tu carro`);clearTimeout(tm.current);tm.current=window.setTimeout(()=>setT(''),2600)}
   const C=V[v][2]
-  return <Cart.Provider value={{n,add,tryOn:(p:P,todos?:boolean)=>setP({p,base:todos?PR:[p,...similares(p)],titulo:todos?'Todos los marcos':'Este modelo y similares'})}}><div className="bar"><span>Maquetas de propuesta</span><div role="group" aria-label="Elegir diseño">{V.map((x,i)=><button key={x[0]} aria-pressed={v===i} onClick={()=>{location.hash=x[0];setV(i);scrollTo(0,0)}}>{i+1}. {x[1]}</button>)}</div></div><C key={v}/>{pv&&<div className={'vtw m '+V[v][0]}><Probador {...pv} set={p=>setP({...pv,p})} close={()=>setP(null)}/></div>}<div className={'toast'+(t?' on':'')} role="status">{t}</div></Cart.Provider>
+  return <Cart.Provider value={{n,add,tryOn:(p:P,todos?:boolean)=>setP({p,base:todos?PR:[p,...similares(p)],titulo:todos?'Todos los marcos':'Este modelo y similares'})}}><div className="bar"><span>Maquetas de propuesta</span><div role="group" aria-label="Elegir diseño o administrador">{V.map((x,i)=><button key={x[0]} aria-pressed={v===i} onClick={()=>{location.hash=x[0];setV(i);scrollTo(0,0)}}>{i<3?`${i+1}. `:''}{x[1]}</button>)}</div></div><C key={v}/>{pv&&<div className={'vtw m '+V[v][0]}><Probador {...pv} set={p=>setP({...pv,p})} close={()=>setP(null)}/></div>}<div className={'toast'+(t?' on':'')} role="status">{t}</div></Cart.Provider>
 }

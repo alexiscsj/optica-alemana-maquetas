@@ -1,6 +1,7 @@
 // Convierte las fotos de catalogo/<id>/ al formato del sitio: recorte transparente y modelo 3D. No usa IA ni internet.
 //   npm run lente                 convierte solo lo nuevo o modificado
 //   npm run lente -- <id> [...]   convierte esos modelos
+// Tambien reconoce fotos sueltas por SKU: catalogo/_fotos/1267237-1_loquesea.jpg (1 frente, 2 angulo, 3 lado) + catalogo/lista.csv
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -8,7 +9,7 @@ import sharp from 'sharp'
 import * as THREE from 'three'
 import {toCreasedNormals,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-const RAIZ=path.resolve(import.meta.dirname,'..'),CAT=path.join(RAIZ,'catalogo'),MOD=path.join(RAIZ,'src/modelos'),VT=path.join(RAIZ,'public/vt'),VERSION=8
+const RAIZ=path.resolve(import.meta.dirname,'..'),CAT=path.join(RAIZ,'catalogo'),MOD=path.join(RAIZ,'src/modelos'),VT=path.join(RAIZ,'public/vt'),VERSION=10
 const FORMAS=['Rectangular','Cuadrado','Redondo','Aviador','Ojo de gato','Hexagonal','Deportivo']
 
 // ---------- imagen ----------
@@ -100,9 +101,22 @@ async function convertir(id){
   const rgb=F.cristal?[1,3,5].map(k=>parseInt(F.cristal.slice(k,k+2),16)).map(v=>Math.round(lineal(v)*255)):null,RG=8;for(const q of hoy){const m=[q.reduce((s,p)=>s+p[0],0)/q.length,q.reduce((s,p)=>s+p[1],0)/q.length],pos=[],nor=[],idx=[],cc=[];for(let r=0;r<=RG;r++)for(let i=0;i<q.length;i++){const t=r/RG*1.012,x=m[0]+(q[i][0]-m[0])*t,y=m[1]+(q[i][1]-m[1])*t,l=Math.hypot(2*x/77,1);pos.push(x,y,CURVA(x)-.03);nor.push(2*x/77/l,0,1/l);cc.push(...(rgb||[184,232,209]),rgb?210:12);if(r<RG){const a0=r*q.length+i,a1=r*q.length+(i+1)%q.length;idx.push(a0,a0+q.length,a1,a1,a0+q.length,a1+q.length)}}partes.push({m:rgb?'Lsmoke':'Lclear',pos,nor,idx,c:Uint8Array.from(cc),nc:4})}
   const bin=guardar(partes,W);fs.mkdirSync(MOD,{recursive:true})
   fs.writeFileSync(sal3,JSON.stringify({formato:'malla 3D: cabecera JSON y vertices, en base64',datos:bin.toString('base64')}))
-  fs.writeFileSync(sal,JSON.stringify({id,huella,n:F.nombre,t:F.tipo,d:F.descripcion,p:F.precio,f:F.forma,frente:await recorte(E,e.s,e.b,560,224,480),angulo:await recorte(B,b.s,b.b,900,562,880)}))
+  fs.writeFileSync(sal,JSON.stringify({id,sku:String(F.sku||id).toUpperCase(),huella,n:F.nombre,t:F.tipo,d:F.descripcion,p:F.precio,f:F.forma,genero:F.genero,material:F.material,flex:F.bisagra_flex,maxD:F.max_dioptrias,frente:await recorte(E,e.s,e.b,560,224,480),angulo:await recorte(B,b.s,b.b,900,562,880)}))
   return`listo (${Math.round((fs.statSync(sal).size+fs.statSync(sal3).size)/1024)} KB)`}
 
-const pide=process.argv.slice(2),ids=pide.length?pide:fs.readdirSync(CAT,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name);let mal=0
+// ---------- fotos sueltas: agrupa por SKU y arma la carpeta de cada modelo ----------
+const COL=['sku','nombre','tipo','forma','precio','ancho_mm','descripcion'],VISTA={1:'frente',2:'angulo',3:'lado'},norma=s=>String(s).trim().toUpperCase().replace(/\s+/g,'')
+function lista(){const f=path.join(CAT,'lista.csv');if(!fs.existsSync(f))return{};let b=fs.readFileSync(f),t=b.toString('utf8');if(t.includes('\uFFFD'))t=b.toString('latin1');const l=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim()),s=l[0].includes(';')?';':',',c=l[0].split(s).map(x=>x.trim().toLowerCase());if(!COL.every(x=>c.includes(x)))throw Error('lista.csv debe tener las columnas '+COL.join(';'))
+  return Object.fromEntries(l.slice(1).map(x=>{const v=x.split(s),o=Object.fromEntries(c.map((k,i)=>[k,(v[i]||'').trim()]));return[norma(o.sku),{sku:norma(o.sku),nombre:o.nombre,tipo:o.tipo,descripcion:o.descripcion,precio:+o.precio.replace(/\D/g,''),forma:o.forma,ancho_mm:+o.ancho_mm||140,...(o.genero&&{genero:o.genero}),...(o.material&&{material:o.material}),...(/^s[ií]?$/i.test(o.bisagra_flex||'')&&{bisagra_flex:true}),...(+o.max_dioptrias&&{max_dioptrias:+o.max_dioptrias})}]}))}
+function ordenar(){const dir=path.join(CAT,'_fotos');if(!fs.existsSync(dir))return 0;const L=lista(),G={};let mal=0
+  for(const f of fs.readdirSync(dir)){if(f.startsWith('.'))continue;const m=f.match(/^(.+?)-([123])(?=[_. -]).*\.(jpe?g|png|webp)$/i);if(!m){console.error(`_fotos/${f}: ERROR, el nombre debe ser SKU-1.jpg, SKU-2.jpg o SKU-3.jpg`);mal++;continue}(G[norma(m[1])]??={})[m[2]]=[f,m[3].toLowerCase()]}
+  const ya={};for(const d of fs.readdirSync(CAT,{withFileTypes:true}))if(d.isDirectory()&&fs.existsSync(path.join(CAT,d.name,'ficha.json')))ya[norma(JSON.parse(fs.readFileSync(path.join(CAT,d.name,'ficha.json'),'utf8')).sku||d.name)]=d.name
+  for(const[sku,v]of Object.entries(G)){const falta=[1,2,3].filter(k=>!v[k]);if(!ya[sku]&&falta.length){console.error(`SKU ${sku}: ERROR, falta la foto ${falta.map(k=>`-${k} (${VISTA[k]})`).join(', ')}`);mal++;continue}if(!ya[sku]&&!L[sku]){console.error(`SKU ${sku}: ERROR, no aparece en catalogo/lista.csv`);mal++;continue}
+    const id=ya[sku]||sku.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),des=path.join(CAT,id);fs.mkdirSync(des,{recursive:true});if(!ya[sku])fs.writeFileSync(path.join(des,'ficha.json'),JSON.stringify(L[sku],null,2)+'\n')
+    for(const[k,[f,e]]of Object.entries(v)){for(const x of['jpg','jpeg','png','webp'])fs.rmSync(path.join(des,VISTA[k]+'.'+x),{force:true});fs.renameSync(path.join(dir,f),path.join(des,VISTA[k]+'.'+e))}console.log(`SKU ${sku}: ${ya[sku]?'reconocido, fotos actualizadas en':'nuevo, creado en'} catalogo/${id}`)}
+  return mal}
+let previos=0;try{previos=ordenar()}catch(e){console.error('ERROR, '+e.message);process.exit(1)}
+
+const pide=process.argv.slice(2),ids=pide.length?pide:fs.readdirSync(CAT,{withFileTypes:true}).filter(d=>d.isDirectory()&&!d.name.startsWith('_')).map(d=>d.name);let mal=previos
 for(const id of ids)try{console.log(id+': '+await convertir(id))}catch(e){mal++;console.error(`${id}: ERROR, ${e.message}`)}
 process.exitCode=mal?1:0

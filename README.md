@@ -35,9 +35,19 @@ El conversor trabaja en tu computador con las fotos del producto. No usa IA ni i
 4. Ejecuta `npm run lente`. Convierte todas las carpetas nuevas o modificadas de una vez.
 5. Ejecuta `npm run build` y sube los cambios.
 
+Opcionales, para la sección Características: `genero`, `material`, `bisagra_flex` (`true`) y `max_dioptrias`. Si falta un dato, no se muestra.
+
 `tipo` puede ser `Óptico` o `Sol`. `forma` puede ser `Rectangular`, `Cuadrado`, `Redondo`, `Aviador`, `Ojo de gato`, `Hexagonal` o `Deportivo`; define los modelos similares y los tipos de rostro sugeridos.
 
 El conversor crea `src/modelos/<id>.json` (recortes y ficha) y `public/vt/<id>.json` (modelo 3D). El sitio los toma solos.
+
+### Varios lentes a la vez, por SKU
+
+1. Pon todas las fotos en `catalogo/_fotos/`, con el SKU y el número de vista: `1267237-1.jpg` frente, `1267237-2.jpg` ángulo, `1267237-3.jpg` lado. Puede haber más texto después del número, como `1267237-1_foto.jpg`.
+2. Completa una fila por SKU en `catalogo/lista.csv`. Se puede editar en Excel; las columnas van separadas por punto y coma. Si Excel quita ceros iniciales, da formato de texto a la columna `sku`.
+3. Ejecuta `npm run lente`. El conversor reconoce cada SKU, crea su carpeta y lo convierte. Si el SKU ya existe, solo actualiza sus fotos.
+
+La vista `#administrador` muestra cómo se reconocería un SKU en el panel de la tienda. Es un ejemplo: no pide clave ni guarda cambios.
 
 **Límites:** necesita ver los dos cristales claros o transparentes y el marco cerrado. No sirve para cristales de sol oscuros, marcos al aire ni marcos blancos o transparentes. En los metálicos finos el 3D queda aproximado. La cara trasera, las plaquetas y los logos no se modelan.
 
@@ -55,6 +65,8 @@ Sube el contenido de `docs/` a un hosting con HTTPS, o activa GitHub Pages con l
 | --- | --- |
 | `src/App.tsx` | Las tres propuestas |
 | `src/ui.tsx` | Catálogo, receta, reserva, especialistas, despacho y sucursales |
+| `src/Detalle.tsx` | Qué incluye cada lente y sus características |
+| `src/Admin.tsx` | Administrador de ejemplo, con búsqueda por SKU |
 | `src/cristal.tsx` | Opciones de cristal, precios de ejemplo (`PRECIO`) y cotización de la receta |
 | `src/agenda.ts` | Sucursales, servicios, profesionales y horarios de ejemplo |
 | `src/rostro.tsx` | Marcos sugeridos por tipo de rostro |
