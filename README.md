@@ -51,6 +51,10 @@ La vista `#administrador` muestra cómo se reconocería un SKU en el panel de la
 
 **Límites:** necesita ver los dos cristales claros o transparentes y el marco cerrado. No sirve para cristales de sol oscuros, marcos al aire ni marcos blancos o transparentes. En los metálicos finos el 3D queda aproximado. La cara trasera, las plaquetas y los logos no se modelan.
 
+## Gotas, soluciones y accesorios
+
+Están en `src/cuidado.json`: nombre, tipo (`Gotas`, `Soluciones` o `Accesorios`), contenido, precio y si está agotado. Los 40 primeros usan los nombres y precios publicados en la tienda el 29 de diciembre de 2026. Los accesorios y los SKU son ejemplos. Los dibujos son neutros: en la tienda real van las fotos.
+
 ## Publicar
 
 ```bash

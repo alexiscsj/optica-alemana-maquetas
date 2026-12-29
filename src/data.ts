@@ -1,5 +1,6 @@
 import {F,Q} from './images'
-export type P={id:string;sku:string;n:string;t:'Óptico'|'Sol';d:string;p:number;f:string;nuevo?:boolean;genero?:string;material?:string;flex?:boolean;maxD?:number}
+import CUIDADO from './cuidado.json'
+export type P={id:string;sku:string;n:string;t:'Óptico'|'Sol'|'Gotas'|'Soluciones'|'Accesorios';cont?:string;img?:string;url?:string;agotado?:boolean;d:string;p:number;f:string;nuevo?:boolean;genero?:string;material?:string;flex?:boolean;maxD?:number}
 // modelos agregados con `npm run lente`: cada archivo de src/modelos entra solo al catálogo
 const NUEVOS=Object.values(import.meta.glob<P&{frente:string;angulo:string}>('./modelos/*.json',{eager:true,import:'default'})).map(({id,frente,angulo,sku,n,t,d,p,f,genero,material,flex,maxD})=>{F[id]=frente;Q[id]=angulo;return{id,sku,n,t,d,p,f,genero,material,flex,maxD,nuevo:true}})
 export const PR:P[]=[...NUEVOS,
@@ -12,6 +13,8 @@ export const PR:P[]=[...NUEVOS,
 {id:'clasico',sku:'OA-1007',n:'Cuadrado negro',t:'Sol',d:'Marco grueso con cristal gris',p:74990,f:'Cuadrado',genero:'Unisex',material:'Acetato'},
 {id:'cristal',sku:'OA-1008',n:'Hexagonal claro',t:'Sol',d:'Acetato rosa claro con cristal ámbar',p:72990,f:'Hexagonal',genero:'Unisex',material:'Acetato'},
 ]
+// gotas, soluciones y accesorios: src/cuidado.json
+export const CU:P[]=CUIDADO.map(x=>({id:x.id,sku:x.sku,n:x.nombre,t:x.tipo as P['t'],d:x.contenido,p:x.precio,f:'',cont:x.contenido,agotado:x.agotado}))
 export const by=(i:string)=>PR.find(p=>p.id===i)!
 // similares: misma forma, luego familia de formas y tipo
 const FAM:Record<string,string>={Rectangular:'recto',Cuadrado:'recto',Hexagonal:'recto',Redondo:'curvo',Aviador:'curvo'}
